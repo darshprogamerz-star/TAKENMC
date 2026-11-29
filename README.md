@@ -1,11 +1,11 @@
 # TakenMC Discord Bot
 
-A modular Discord bot for **TakenMC** built with Node.js 18+ and discord.js v14. It provides slash commands, bot-mention commands, the optional `!` prefix, interactive server-status controls, and a Java status query with automatic API fallback.
+A modular Discord bot for **TakenMC** built with Node.js 18+ and discord.js v14. Its primary message-command format is `!command` (such as `!status`); slash commands and bot-mention commands are also supported. It includes interactive server-status controls and a Java status query with automatic API fallback.
 
 ## Features
 
-- `/status`, `/players`, `/ip`, `/java`, `/bedrock`, `/rules`, `/vote`, `/ping`, and `/help`
-- Equivalent commands by mentioning the bot (for example, `@TakenMC-Bot status`) or with `!status`
+- `!status`, `!players`, `!ip`, `!java`, `!bedrock`, `!rules`, `!vote`, `!ping`, and `!help`
+- The same commands also work as slash commands (for example, `/status`) or by mentioning the bot (for example, `@TakenMC-Bot status`)
 - Status from mcsrvstat.us v3, falling back to mcstatus.io v2; network/API failures are shown as a graceful offline status
 - 30-second configurable cache; the Refresh button bypasses that cache and edits the existing message
 - Per-user 10-second refresh cooldown and an ephemeral Server IP button
@@ -99,18 +99,19 @@ Render's free Web Services can spin down after 15 minutes without inbound traffi
 
 ## 7. Test commands
 
-After the bot is online and commands have been deployed, try slash commands:
+After the bot is online, use these message commands in a channel the bot can read:
 
-- `/status`
-- `/players`
-- `/ip`
-
-For message commands, in a channel the bot can read, try:
-
-- `@TakenMC-Bot status`
-- `@TakenMC-Bot players`
 - `!status`
+- `!players`
+- `!ip`
+- `!java`
+- `!bedrock`
+- `!rules`
+- `!vote`
+- `!ping`
 - `!help`
+
+The same commands also work as slash commands (such as `/status`) or by mentioning the bot (such as `@TakenMC-Bot status`). Replace `TakenMC-Bot` with the bot's actual mention.
 
 Replace `TakenMC-Bot` with the bot's actual mention. The bot ignores its own messages and other bot messages. Ensure **Message Content Intent** is enabled in both the Developer Portal and the bot's configured intents (the latter is already set in this project).
 
