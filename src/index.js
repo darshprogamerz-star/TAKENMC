@@ -1,6 +1,7 @@
 const http = require('node:http');
 const { Client, Collection, GatewayIntentBits } = require('discord.js');
 const { env } = require('./config');
+const { handlePaymentProof } = require('./services/paymentProof');
 const commandModules = [
   require('./commands/status'), require('./commands/ip'), require('./commands/ping'), require('./commands/help'),
   require('./commands/players'), require('./commands/java'), require('./commands/bedrock'), require('./commands/rules'), require('./commands/vote')
@@ -27,13 +28,32 @@ interactionEvent(client, commands);
 messageEvent(client, commands);
 client.on('error', (error) => console.error('[Discord] Client error:', error));
 
-// Render Web Services require an HTTP listener. This small endpoint is only a health check;
-// Discord bot commands and gateway traffic continue to use discord.js as usual.
+// Render uses this HTTP listener for health checks and the website's secured payment-proof POST.
 const healthServer = http.createServer((request, response) => {
-  const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+  let pathname;
+  try {
+    pathname = new URL(request.url || '/', 'http://localhost').pathname;
+  } catch {
+    response.writeHead(400).end();
+    return;
+  }
+
   if (request.method === 'GET' && (pathname === '/' || pathname === '/health')) {
     response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     response.end(JSON.stringify({ status: 'ok', discord: client.isReady() ? 'ready' : 'connecting' }));
+    return;
+  }
+  if (pathname === '/api/payment-proof') {
+    handlePaymentProof(request, response, client, {
+      secret: process.env.PAYMENT_WEBHOOK_SECRET,
+      channelId: process.env.PAYMENT_CHANNEL_ID
+    }).catch((error) => {
+      console.error('[Payment Proof] Unexpected request handler error:', error);
+      if (!response.headersSent) {
+        response.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+        response.end(JSON.stringify({ error: 'Could not process payment proof.' }));
+      }
+    });
     return;
   }
   response.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
