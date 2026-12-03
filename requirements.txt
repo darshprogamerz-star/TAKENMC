@@ -1,0 +1,3 @@
+# TakenMC Discord bot (Python) dependencies
+# discord.py 2.x is required for app_commands, Modal, View, etc.
+discord.py==2.7.1

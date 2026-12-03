@@ -1,0 +1,24 @@
+# Render Blueprint for the TakenMC Discord bot (Python / discord.py).
+#
+# Deploy via Blueprint:
+#   Render Dashboard -> New -> Blueprint -> select this repo -> Apply.
+#   You will be asked to enter the DISCORD_TOKEN value (it is never stored in git).
+#
+# Or create the service manually (see README "Running on Render"):
+#   New -> Background Worker -> connect repo -> build: pip install -r requirements.txt
+#   start: python -u TakenMC.py -> add env var DISCORD_TOKEN
+#
+# NOTE: This must be a Background Worker, not a Web Service — the bot keeps a
+# persistent gateway connection and does not listen on any port.
+services:
+  - type: worker
+    name: takenmc-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -u TakenMC.py
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: "1"
