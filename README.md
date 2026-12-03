@@ -2,6 +2,53 @@
 
 A modular Discord bot for **TakenMC** built with Node.js 18+ and discord.js v14. Its primary message-command format is `!command` (such as `!status`); slash commands and bot-mention commands are also supported. It includes interactive server-status controls and a Java status query with automatic API fallback.
 
+> **Note — two bots live in this repo:**
+> 1. **Python bot — [`TakenMC.py`](TakenMC.py)** (discord.py): the main all-in-one TakenMC bot (moderation, verification, tickets, giveaways, events, Minecraft ID linking, Staff SIDs, spotlight, applications and more). **This is the bot deployed on Render** — see [Python bot on Render](#python-bot-takenmypy-on-render) below.
+> 2. **Node.js bot — [`src/`](src/)** (discord.js): the original server-status bot documented in the rest of this README. The Render service does not run it.
+
+## Python bot (`TakenMC.py`) on Render
+
+`TakenMC.py` is a single-file discord.py bot. It needs **Python 3.10+** and [`discord.py`](https://pypi.org/project/discord.py/) (pinned in [`requirements.txt`](requirements.txt)). The Python version for Render is pinned in [`runtime.txt`](runtime.txt), and [`render.yaml`](render.yaml) defines the service as a **Background Worker** (a Discord bot holds a persistent gateway connection — do **not** use a Web Service for it).
+
+### 1. Discord Developer Portal setup (once)
+
+1. Open the [Developer Portal](https://discord.com/developers/applications) → your application → **Bot**.
+2. **Reset the bot token** and use only the new one (tokens pasted in chats/uploads should always be considered compromised).
+3. Under **Privileged Gateway Intents**, enable all three — the bot requests them at startup and will fail to login without them:
+   - **SERVER MEMBERS INTENT**
+   - **MESSAGE CONTENT INTENT**
+   - **PRESENCE INTENT**
+4. Invite the bot with the `bot` + `applications.commands` scopes and the permissions it needs (kick/ban, manage roles, manage channels, moderate members timeout, etc., depending on the commands you use).
+
+### 2. Deploy on Render
+
+**Option A — Blueprint (recommended):** push this repo to GitHub → Render Dashboard → **New → Blueprint** → select `darshprogamerz-star/TAKENMC` → Render reads [`render.yaml`](render.yaml) → when asked, paste your bot token as the `DISCORD_TOKEN` environment value → **Apply**.
+
+**Option B — manual:** Render Dashboard → **New → Background Worker** → connect the repo → branch `main` →
+- **Runtime:** Python (from `runtime.txt`)
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `python -u TakenMC.py`
+- **Environment variable:** `DISCORD_TOKEN` = your bot token (never commit it)
+
+Slash commands are synced automatically when the bot starts (`on_ready` → `bot.tree.sync()`), so no separate deploy step is needed. Global slash commands can take a few minutes to appear.
+
+### 3. Run locally
+
+```bash
+pip install -r requirements.txt
+export DISCORD_TOKEN=your_bot_token   # Windows: set DISCORD_TOKEN=your_bot_token
+python TakenMC.py
+```
+
+If `DISCORD_TOKEN` is missing, the bot exits immediately with instructions instead of crashing.
+
+### Python bot troubleshooting
+
+- **`PrivilegedIntentsRequired` on startup:** enable the three intents in step 1 above, then redeploy/restart.
+- **`Python 3.10 or newer is required`:** Render is not using `runtime.txt`; recreate the service or fix the `runtime.txt` value.
+- **`InvalidToken` / `LoginFailure`:** the token was reset or is wrong — copy the current token from the Developer Portal and update `DISCORD_TOKEN` in Render → Environment.
+- **Bot online but commands don't show:** wait a few minutes for global sync, or re-invite with the `applications.commands` scope.
+
 ## Features
 
 - `!status`, `!players`, `!ip`, `!java`, `!bedrock`, `!rules`, `!vote`, `!ping`, and `!help`
